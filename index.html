@@ -9,8 +9,8 @@
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" defer></script>
 <style>
 :root{color-scheme:dark;--bg:#0b1322;--card:#131f32;--line:#2c3b50;--text:#eaf1fa;--muted:#9aacc3;--blue:#51c5f1;--green:#57dba7;--red:#ff9d9d}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,sans-serif} main{max-width:920px;margin:auto;padding:20px 16px 52px}h1{font-size:22px;line-height:1.2;margin:0;color:var(--blue);letter-spacing:.4px}h2{font-size:17px;margin:0 0 14px}h3{font-size:15px;margin:0}p{margin:8px 0}header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0 22px}.sub{color:var(--muted);font-size:12px;margin-top:4px}.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:18px;margin-bottom:14px}#loginCard{max-width:430px;margin:30px auto}label{display:block;font-size:13px;color:var(--muted);margin:10px 0 5px}input,select,button{font:inherit;border-radius:10px;padding:12px;min-height:44px}input,select{width:100%;border:1px solid var(--line);background:#0b1525;color:var(--text)}button{border:1px solid var(--line);color:var(--text);background:#20314b;font-weight:650;cursor:pointer}button.primary{color:#062037;background:#51c5f1;border-color:#51c5f1}button.danger{background:#332030;color:#ffb4b4;border-color:#633f4c}button:disabled{opacity:.5;cursor:wait}.wide{width:100%;margin-top:14px}.stack{display:grid;gap:10px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{min-width:0}.grow{flex:1}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px}.stat{padding:12px;background:var(--card);border:1px solid var(--line);border-radius:12px}.stat small{display:block;color:var(--muted);font-size:12px}.stat strong{font-size:23px;font-variant-numeric:tabular-nums}.notice{padding:12px;border:1px solid var(--line);border-radius:10px;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0 0}.notice.error{color:var(--red);border-color:#623b49}.notice.ok{color:var(--green);border-color:#285b50}.license{border-bottom:1px solid var(--line);padding:14px 0}.license:last-child{border-bottom:none;padding-bottom:2px}.license-top{display:flex;justify-content:space-between;gap:8px;align-items:start}.license-note{overflow-wrap:anywhere}.meta{color:var(--muted);font-size:12px;overflow-wrap:anywhere}.pill{display:inline-block;border:1px solid var(--line);color:var(--muted);font-size:12px;font-weight:600;padding:3px 8px;border-radius:20px;white-space:nowrap}.active{color:var(--green);border-color:#285b50}.locked,.expired{color:var(--red);border-color:#623b49}.actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.actions button{font-size:13px;padding:8px 11px}.secret{font:14px/1.5 ui-monospace,monospace;overflow-wrap:anywhere;color:var(--blue);padding:12px;background:#0b1525;border:1px solid var(--line);border-radius:9px}.check{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}.check input{width:auto;min-height:auto}.empty{color:var(--muted);padding:18px 0;text-align:center}.small{font-size:12px;color:var(--muted)}[hidden]{display:none!important}
-@media(min-width:650px){.stats{grid-template-columns:repeat(4,1fr)}.grid{display:grid;grid-template-columns:1fr 1.4fr;gap:14px;align-items:start}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,sans-serif} main{max-width:920px;margin:auto;padding:20px 16px 52px}h1{font-size:22px;line-height:1.2;margin:0;color:var(--blue);letter-spacing:.4px}h2{font-size:17px;margin:0 0 14px}h3{font-size:15px;margin:0}p{margin:8px 0}header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0 22px}.sub{color:var(--muted);font-size:12px;margin-top:4px}.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:18px;margin-bottom:14px}#loginCard{max-width:430px;margin:30px auto}label{display:block;font-size:13px;color:var(--muted);margin:10px 0 5px}input,select,button{font:inherit;border-radius:10px;padding:12px;min-height:44px}input,select{width:100%;border:1px solid var(--line);background:#0b1525;color:var(--text)}button{border:1px solid var(--line);color:var(--text);background:#20314b;font-weight:650;cursor:pointer}button.primary{color:#062037;background:#51c5f1;border-color:#51c5f1}button.danger{background:#332030;color:#ffb4b4;border-color:#633f4c}button:disabled{opacity:.5;cursor:wait}.wide{width:100%;margin-top:14px}.stack{display:grid;gap:10px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{min-width:0}.grow{flex:1}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px}.stat{padding:12px;background:var(--card);border:1px solid var(--line);border-radius:12px}.stat small{display:block;color:var(--muted);font-size:12px}.stat strong{font-size:23px;font-variant-numeric:tabular-nums}.notice{padding:12px;border:1px solid var(--line);border-radius:10px;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0 0}.notice.error{color:var(--red);border-color:#623b49}.notice.ok{color:var(--green);border-color:#285b50}.license{border-bottom:1px solid var(--line);padding:14px 0}.license:last-child{border-bottom:none;padding-bottom:2px}.license-top{display:flex;justify-content:space-between;gap:8px;align-items:start}.license-note{overflow-wrap:anywhere}.meta{color:var(--muted);font-size:12px;overflow-wrap:anywhere}.pill{display:inline-block;border:1px solid var(--line);color:var(--muted);font-size:12px;font-weight:600;padding:3px 8px;border-radius:20px;white-space:nowrap}.active{color:var(--green);border-color:#285b50}.pending{color:#ffd78b;border-color:#665739}.locked,.expired{color:var(--red);border-color:#623b49}.actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.actions button{font-size:13px;padding:8px 11px}.secret{font:14px/1.5 ui-monospace,monospace;overflow-wrap:anywhere;color:var(--blue);padding:12px;background:#0b1525;border:1px solid var(--line);border-radius:9px}.check{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}.check input{width:auto;min-height:auto}.empty{color:var(--muted);padding:18px 0;text-align:center}.small{font-size:12px;color:var(--muted)}[hidden]{display:none!important}
+@media(min-width:650px){.stats{grid-template-columns:repeat(5,1fr)}.grid{display:grid;grid-template-columns:1fr 1.4fr;gap:14px;align-items:start}}
 </style>
 </head>
 <body>
@@ -34,6 +34,7 @@
 <div class="stats">
 <div class="stat"><small>Đã tải</small><strong id="countTotal">0</strong></div>
 <div class="stat"><small>Đang hoạt động</small><strong id="countActive">0</strong></div>
+<div class="stat"><small>Chưa kích hoạt</small><strong id="countPending">0</strong></div>
 <div class="stat"><small>Đã khóa</small><strong id="countLocked">0</strong></div>
 <div class="stat"><small>Hết hạn</small><strong id="countExpired">0</strong></div>
 </div>
@@ -41,7 +42,7 @@
 <section class="card">
 <h2>Cấp license</h2>
 <form id="createForm">
-<label for="duration">Thời hạn từ lúc tạo</label>
+<label for="duration">Thời hạn từ lần kích hoạt đầu tiên</label>
 <select id="duration"><option value="1">1 ngày</option><option value="7">7 ngày</option><option value="30" selected>30 ngày</option><option value="90">90 ngày</option><option value="365">365 ngày</option><option value="custom">Tùy chỉnh</option><option value="forever">Không giới hạn thời hạn</option></select>
 <div id="customBox" hidden><label for="customDays">Số ngày (1–3650)</label><input id="customDays" type="number" min="1" max="3650" step="1" value="30"></div>
 <label for="note">Ghi chú</label><input id="note" maxlength="200" placeholder="Ví dụ: khách hàng A">
@@ -57,7 +58,7 @@
 <section class="card">
 <div class="row"><h2 class="grow">Danh sách license</h2><button id="refresh">Tải lại</button></div>
 <label for="search">Tìm theo ghi chú, ID hoặc Device ID</label><input id="search" placeholder="Tìm kiếm..." type="search">
-<label for="filter">Trạng thái</label><select id="filter"><option value="all">Tất cả</option><option value="active">Đang hoạt động</option><option value="locked">Đã khóa</option><option value="expired">Hết hạn</option><option value="test">Kiểm thử / khác</option></select>
+<label for="filter">Trạng thái</label><select id="filter"><option value="all">Tất cả</option><option value="active">Đang hoạt động</option><option value="pending">Chưa kích hoạt</option><option value="locked">Đã khóa</option><option value="expired">Hết hạn</option><option value="test">Kiểm thử / khác</option></select>
 <p class="small" id="listInfo"></p>
 <div id="list"></div>
 <p class="notice" id="listMessage" role="status" hidden></p>
@@ -71,7 +72,7 @@ const SUPABASE_URL = "https://xkrxzapcsygliqeyubww.supabase.co";
 const TURNSTILE_SITE_KEY = "0x4AAAAAAG4e1IrgGDu_AoDN";
 const ADMIN_UID = "7a2e6c22-100e-41df-916e-0ec80b2f73d1";
 const PREFS = "vantam-admin-connection-v1";
-const FIELDS = "id,status,created_at,expires_at,note,device_id";
+const FIELDS = "id,status,created_at,expires_at,note,device_id,duration_days,activated_at";
 const LIMIT = 5000;
 const $ = id => document.getElementById(id);
 let db = null, rows = [], totalCount = 0, busy = false, issuedKeyId = null;
@@ -106,13 +107,15 @@ function notice(id, text, kind="") {
 function readable(error) { return error?.message || String(error); }
 function hex(bytes) { return Array.from(bytes, n => n.toString(16).padStart(2,"0")).join(""); }
 async function sha256(value) { return hex(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)))); }
+function isPending(row) { return row.duration_days != null && row.activated_at == null && row.expires_at == null; }
 function getState(row) {
   if (row.status === "locked" || row.status === "revoked") return "locked";
   if (row.status !== "active") return "test";
   if (row.expires_at && new Date(row.expires_at).getTime() <= Date.now()) return "expired";
+  if (isPending(row)) return "pending";
   return "active";
 }
-const stateLabel = {active:"Hoạt động",locked:"Đã khóa",expired:"Hết hạn",test:"Kiểm thử / khác"};
+const stateLabel = {active:"Hoạt động",pending:"Chưa kích hoạt",locked:"Đã khóa",expired:"Hết hạn",test:"Kiểm thử / khác"};
 function fmt(value) { return value ? new Date(value).toLocaleString("vi-VN") : "Không giới hạn"; }
 function element(tag, text, className) {
   const node = document.createElement(tag);
@@ -131,10 +134,11 @@ function setBusy(value) {
 }
 function hideNewKey() { $("newKeyBox").hidden=true; $("newKey").textContent=""; issuedKeyId=null; }
 function render() {
-  const counts={active:0,locked:0,expired:0};
+  const counts={active:0,pending:0,locked:0,expired:0};
   for(const row of rows) { const s=getState(row); if(s in counts) counts[s]++; }
   $("countTotal").textContent=rows.length;
   $("countActive").textContent=counts.active;
+  $("countPending").textContent=counts.pending;
   $("countLocked").textContent=counts.locked;
   $("countExpired").textContent=counts.expired;
   const q=$("search").value.trim().toLowerCase(), filter=$("filter").value;
@@ -149,7 +153,8 @@ function render() {
     top.append(element("h3",row.note||"License không có ghi chú","license-note"),
           element("span",stateLabel[s],"pill "+s));
     block.append(top,element("div","ID: "+row.id,"meta"),element("div","Tạo: "+fmt(row.created_at),"meta"),
-      element("div","Hết hạn: "+fmt(row.expires_at),"meta"),
+      element("div","Hết hạn: "+(isPending(row)?"Chưa tính thời hạn":fmt(row.expires_at)),"meta"),
+      ...(row.duration_days!=null?[element("div","Gói ban đầu: "+row.duration_days+" ngày","meta"),element("div","Kích hoạt: "+(row.activated_at?fmt(row.activated_at):"Chưa kích hoạt"),"meta")]:[]),
       element("div","Thiết bị: "+(row.device_id||"Chưa liên kết"),"meta"));
     const actions=element("div",undefined,"actions");
     if(s!=="test"){
@@ -200,26 +205,26 @@ async function login(event){
   }catch(error){notice("loginMessage",readable(error),"error");}
   finally{loginBusy=false;if(!$("loginCard").hidden)resetCaptcha();}
 }
-function expiryFromForm(){
+function durationFromForm(){
   const chosen=$("duration").value;
   if(chosen==="forever")return null;
   const days=Number(chosen==="custom"?$("customDays").value:chosen);
   if(!Number.isInteger(days)||days<1||days>3650)throw Error("Số ngày phải từ 1 đến 3650.");
-  return new Date(Date.now()+days*86400000).toISOString();
+  return days;
 }
 async function createLicense(event){
   event.preventDefault();if(!db||busy)return;
   if(!$("newKeyBox").hidden&&!confirm("Bạn đã sao chép mã vừa tạo chưa? Tạo tiếp sẽ ẩn mã cũ."))return;
   setBusy(true);notice("actionMessage","Đang tạo...");
   try{
-    const expires_at=expiryFromForm();
+    const duration_days=durationFromForm();
     const raw="LIC-"+hex(crypto.getRandomValues(new Uint8Array(16)));
     const key_hash=await sha256(raw);
-    const {data,error}=await db.from("licenses").insert({key_hash,status:"active",expires_at,note:$("note").value.trim()||null}).select(FIELDS).single();
+    const {data,error}=await db.from("licenses").insert({key_hash,status:"active",duration_days,expires_at:null,note:$("note").value.trim()||null}).select(FIELDS).single();
     if(error)throw error;
     if(!data?.id)throw Error("Không xác nhận được bản ghi mới.");
     issuedKeyId=data.id;$("newKey").textContent=raw;$("newKeyBox").hidden=false;$("note").value="";
-    notice("actionMessage","Đã tạo license. Sao chép mã ngay.","ok");
+    notice("actionMessage",duration_days===null?"Đã tạo license không giới hạn. Sao chép mã ngay.":"Đã tạo license "+duration_days+" ngày. Thời hạn bắt đầu từ lần kích hoạt đầu tiên.","ok");
     await loadRows();
   }catch(error){notice("actionMessage",readable(error),"error");}finally{setBusy(false);}
 }
@@ -228,12 +233,13 @@ async function copyNewKey(){
   try{await navigator.clipboard.writeText(value);notice("actionMessage","Đã sao chép mã.","ok");}
   catch{notice("actionMessage","Không sao chép tự động được. Nhấn giữ mã để sao chép.","error");}
 }
-async function updateRow(row, patch, message, expectedDevice){
+async function updateRow(row, patch, message, expectedDevice, expectedFields={}){
   if(!db||busy)return;
   setBusy(true);notice("actionMessage","Đang cập nhật...");
   try{
     let query=db.from("licenses").update(patch).eq("id",row.id);
     if(expectedDevice!==undefined) query=query.eq("device_id",expectedDevice);
+    for(const [field,value] of Object.entries(expectedFields)) query=value===null?query.is(field,null):query.eq(field,value);
     const {data,error}=await query.select(FIELDS).single();
     if(error)throw error;if(!data?.id)throw Error("Không xác nhận được bản ghi cập nhật.");
     notice("actionMessage",message,"ok");await loadRows();
@@ -265,11 +271,18 @@ async function removeLicense(row){
   finally{setBusy(false);}
 }
 function renew(row){
-  if(!row.expires_at){alert("License này không giới hạn thời hạn, không cần gia hạn.");return;}
-  const value=prompt("Gia hạn thêm bao nhiêu ngày? (1–3650)","30");if(value===null)return;
+  const pending=isPending(row);
+  if(!pending&&!row.expires_at){alert("License này không giới hạn thời hạn, không cần gia hạn.");return;}
+  const value=prompt(pending?"Cộng thêm bao nhiêu ngày vào gói chưa kích hoạt? (Tổng tối đa 3650)":"Gia hạn thêm bao nhiêu ngày? (1–3650)","30");if(value===null)return;
   const days=Number(value.trim());if(!Number.isInteger(days)||days<1||days>3650){alert("Số ngày không hợp lệ.");return;}
+  if(pending){
+    const total=Number(row.duration_days)+days;
+    if(total>3650){alert("Tổng thời hạn tối đa là 3650 ngày.");return;}
+    updateRow(row,{duration_days:total},"Đã cộng thời hạn gói. Key vẫn chưa tính giờ.",undefined,{duration_days:row.duration_days,activated_at:null,expires_at:null,device_id:null});
+    return;
+  }
   const base=Math.max(Date.now(),Date.parse(row.expires_at)||0);
-  updateRow(row,{expires_at:new Date(base+days*86400000).toISOString()},"Đã gia hạn. Trạng thái khóa không thay đổi.");
+  updateRow(row,{expires_at:new Date(base+days*86400000).toISOString()},"Đã gia hạn. Trạng thái khóa không thay đổi.",undefined,{expires_at:row.expires_at});
 }
 async function logout(){
   if(!db)return;
