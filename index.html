@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#101b2e">
 <title>VĂN TÂM MOD · Quản trị license</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" defer></script>
 <style>
 :root{color-scheme:dark;--bg:#0b1322;--card:#131f32;--line:#2c3b50;--text:#eaf1fa;--muted:#9aacc3;--blue:#51c5f1;--green:#57dba7;--red:#ff9d9d}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,sans-serif} main{max-width:920px;margin:auto;padding:20px 16px 52px}h1{font-size:22px;line-height:1.2;margin:0;color:var(--blue);letter-spacing:.4px}h2{font-size:17px;margin:0 0 14px}h3{font-size:15px;margin:0}p{margin:8px 0}header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0 22px}.sub{color:var(--muted);font-size:12px;margin-top:4px}.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:18px;margin-bottom:14px}#loginCard{max-width:430px;margin:30px auto}label{display:block;font-size:13px;color:var(--muted);margin:10px 0 5px}input,select,button{font:inherit;border-radius:10px;padding:12px;min-height:44px}input,select{width:100%;border:1px solid var(--line);background:#0b1525;color:var(--text)}button{border:1px solid var(--line);color:var(--text);background:#20314b;font-weight:650;cursor:pointer}button.primary{color:#062037;background:#51c5f1;border-color:#51c5f1}button.danger{background:#332030;color:#ffb4b4;border-color:#633f4c}button:disabled{opacity:.5;cursor:wait}.wide{width:100%;margin-top:14px}.stack{display:grid;gap:10px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{min-width:0}.grow{flex:1}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px}.stat{padding:12px;background:var(--card);border:1px solid var(--line);border-radius:12px}.stat small{display:block;color:var(--muted);font-size:12px}.stat strong{font-size:23px;font-variant-numeric:tabular-nums}.notice{padding:12px;border:1px solid var(--line);border-radius:10px;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0 0}.notice.error{color:var(--red);border-color:#623b49}.notice.ok{color:var(--green);border-color:#285b50}.license{border-bottom:1px solid var(--line);padding:14px 0}.license:last-child{border-bottom:none;padding-bottom:2px}.license-top{display:flex;justify-content:space-between;gap:8px;align-items:start}.license-note{overflow-wrap:anywhere}.meta{color:var(--muted);font-size:12px;overflow-wrap:anywhere}.pill{display:inline-block;border:1px solid var(--line);color:var(--muted);font-size:12px;font-weight:600;padding:3px 8px;border-radius:20px;white-space:nowrap}.active{color:var(--green);border-color:#285b50}.locked,.expired{color:var(--red);border-color:#623b49}.actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.actions button{font-size:13px;padding:8px 11px}.secret{font:14px/1.5 ui-monospace,monospace;overflow-wrap:anywhere;color:var(--blue);padding:12px;background:#0b1525;border:1px solid var(--line);border-radius:9px}.check{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}.check input{width:auto;min-height:auto}.empty{color:var(--muted);padding:18px 0;text-align:center}.small{font-size:12px;color:var(--muted)}[hidden]{display:none!important}
@@ -22,7 +23,9 @@
 <label for="email">Email quản trị</label><input id="email" type="email" autocomplete="username" required>
 <label for="password">Mật khẩu</label><input id="password" type="password" autocomplete="current-password" required>
 <label class="check"><input id="remember" type="checkbox"> Ghi nhớ email và Publishable Key</label>
-<button class="primary wide" id="loginButton" type="submit">Đăng nhập</button>
+<div id="captchaWidget" style="margin-top:14px;min-height:65px"></div>
+<p class="small" id="captchaStatus" role="status">Đang tải xác minh bảo mật...</p>
+<button class="primary wide" id="loginButton" type="submit" disabled>Đăng nhập</button>
 </form>
 <p class="notice" id="loginMessage" role="status" hidden></p>
 <p class="small">Không lưu mật khẩu hoặc phiên đăng nhập trong trang này.</p>
@@ -65,6 +68,7 @@
 <script>
 "use strict";
 const SUPABASE_URL = "https://xkrxzapcsygliqeyubww.supabase.co";
+const TURNSTILE_SITE_KEY = "0x4AAAAAAG4e1IrgGDu_AoDN";
 const ADMIN_UID = "7a2e6c22-100e-41df-916e-0ec80b2f73d1";
 const PREFS = "vantam-admin-connection-v1";
 const FIELDS = "id,status,created_at,expires_at,note,device_id";
@@ -72,6 +76,30 @@ const LIMIT = 5000;
 const $ = id => document.getElementById(id);
 let db = null, rows = [], totalCount = 0, busy = false, issuedKeyId = null;
 
+let captchaToken="", captchaWidgetId=null, loginBusy=false;
+function setCaptcha(token, message){
+  captchaToken=token||"";
+  $("captchaStatus").textContent=message;
+  $("loginButton").disabled=loginBusy||!captchaToken;
+}
+function initCaptcha(){
+  if(!window.turnstile){setCaptcha("","Không tải được CAPTCHA. Kiểm tra mạng rồi tải lại trang.");return;}
+  try{
+    captchaWidgetId=window.turnstile.render("#captchaWidget",{
+      sitekey:TURNSTILE_SITE_KEY,
+      theme:"dark",
+      size:$("captchaWidget").clientWidth<300?"compact":"flexible",
+      callback:token=>setCaptcha(token,"Xác minh bảo mật thành công."),
+      "expired-callback":()=>setCaptcha("","Phiên xác minh đã hết hạn. Đang làm mới..."),
+      "error-callback":()=>setCaptcha("","Không xác minh được. Hãy kiểm tra mạng hoặc tải lại.")
+    });
+  }catch{setCaptcha("","Không khởi tạo được CAPTCHA. Hãy tải lại trang.");}
+}
+function resetCaptcha(){
+  setCaptcha("","Đang xác minh lại...");
+  if(captchaWidgetId!==null&&window.turnstile)window.turnstile.reset(captchaWidgetId);
+}
+window.addEventListener("load",initCaptcha,{once:true});
 function notice(id, text, kind="") {
   const el = $(id); el.textContent = text; el.className = "notice " + kind; el.hidden = !text;
 }
@@ -152,14 +180,16 @@ async function loadRows(){
 }
 async function login(event){
   event.preventDefault();
+  if(loginBusy)return;
+  if(!captchaToken){notice("loginMessage","Vui lòng hoàn thành xác minh bảo mật.","error");return;}
   const key=$("apiKey").value.trim(), email=$("email").value.trim(), password=$("password").value;
   if(!key.startsWith("sb_publishable_")){notice("loginMessage","Hãy nhập Publishable Key của VANTAM-KEY.","error");return;}
-  $("loginButton").disabled=true; notice("loginMessage","Đang đăng nhập...");
+  loginBusy=true;$("loginButton").disabled=true; notice("loginMessage","Đang đăng nhập...");
   try{
     if(!window.supabase) throw Error("Không tải được thư viện Supabase. Kiểm tra mạng.");
     if(!crypto.subtle) throw Error("Trang cần được mở bằng HTTPS.");
     db=window.supabase.createClient(SUPABASE_URL,key,{auth:{persistSession:false,detectSessionInUrl:false}});
-    const {data,error}=await db.auth.signInWithPassword({email,password});
+    const {data,error}=await db.auth.signInWithPassword({email,password,options:{captchaToken}});
     if(error)throw error;
     if(data.user?.id!==ADMIN_UID){await db.auth.signOut({scope:"local"});db=null;throw Error("Tài khoản không có quyền quản trị trang này.");}
     try{if($("remember").checked)localStorage.setItem(PREFS,JSON.stringify({key,email}));else localStorage.removeItem(PREFS);}catch{}
@@ -168,7 +198,7 @@ async function login(event){
     $("loginCard").hidden=true;$("dashboard").hidden=false;$("logout").hidden=false;
     await loadRows();
   }catch(error){notice("loginMessage",readable(error),"error");}
-  finally{$("loginButton").disabled=false;}
+  finally{loginBusy=false;if(!$("loginCard").hidden)resetCaptcha();}
 }
 function expiryFromForm(){
   const chosen=$("duration").value;
