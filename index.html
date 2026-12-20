@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VĂN TÂM MOD ADMIN</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+  background:#0b1120;
+  color:#fff;
+  font-family:Arial,sans-serif;
+  margin:0;
+  padding:20px;
+}
+main{
+  max-width:600px;
+  margin:30px auto;
+}
+.card{
+  background:#172033;
+  padding:22px;
+  border-radius:18px;
+  margin-bottom:15px;
+}
+h2{color:#38bdf8}
+input,button{
+  width:100%;
+  padding:14px;
+  margin:8px 0;
+  border-radius:10px;
+  font-size:16px;
+}
+input{
+  background:#0f172a;
+  color:white;
+  border:1px solid #334155;
+}
+button{
+  background:#0284c7;
+  color:white;
+  border:0;
+  cursor:pointer;
+}
+#message{color:#fbbf24}
+#dashboard{display:none}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+</head>
+
+<body>
+<main>
+<h2>VĂN TÂM MOD</h2>
+
+<div class="card" id="loginBox">
+  <h3>Đăng nhập quản trị</h3>
+  <input id="apiKey" placeholder="Publishable Key">
+  <input id="email" type="email" placeholder="Email">
+  <input id="password" type="password" placeholder="Mật khẩu">
+  <button onclick="login()">Đăng nhập</button>
+</div>
+
+<div class="card" id="dashboard">
+  <h3>Danh sách license</h3>
+  <p id="total"></p>
+  <pre id="result"></pre>
+  <button onclick="loadData()">Tải lại</button>
+  <button onclick="logout()">Đăng xuất</button>
+</div>
+
+<p id="message"></p>
+</main>
+
+<script>
+const URL = "https://xkrxzapcsygliqeyubww.supabase.co";
+const el = id => document.getElementById(id);
+let db;
+
+async function login(){
+  try{
+    const key = el("apiKey").value.trim();
+
+    if(!key.startsWith("sb_publishable_")){
+      throw new Error("Nhập đúng Publishable Key");
+    }
+
+    db = supabase.createClient(URL,key,{
+      auth:{persistSession:false}
+    });
+
+    const {error} = await db.auth.signInWithPassword({
+      email:el("email").value.trim(),
+      password:el("password").value
+    });
+
+    if(error) throw error;
+
+    el("password").value="";
+    el("loginBox").style.display="none";
+    el("dashboard").style.display="block";
+    el("message").textContent="Đăng nhập thành công";
+
+    await loadData();
+  }catch(e){
+    el("message").textContent=e.message;
+  }
+}
+
+async function loadData(){
+  const {data,error}=await db
+    .from("licenses")
+    .select("id,status,expires_at,note");
+
+  if(error){
+    el("message").textContent=error.message;
+    return;
+  }
+
+  el("total").textContent="Tổng license: "+data.length;
+  el("result").textContent=data.length
+    ? JSON.stringify(data,null,2)
+    : "Chưa có license";
+}
+
+async function logout(){
+  if(db) await db.auth.signOut();
+  location.reload();
+}
+</script>
+</body>
+</html>
