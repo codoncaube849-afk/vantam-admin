@@ -75,7 +75,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}
 </main>
 
 <script>
-const URL = "https://xkrxzapcsygliqeyubww.supabase.co";
+const SUPABASE_URL = "https://xkrxzapcsygliqeyubww.supabase.co";
 const el = id => document.getElementById(id);
 let db;
 
@@ -87,7 +87,7 @@ async function login(){
       throw new Error("Nhập đúng Publishable Key");
     }
 
-    db = supabase.createClient(URL,key,{
+    db = supabase.createClient(SUPABASE_URL,key,{
       auth:{persistSession:false}
     });
 
