@@ -53,7 +53,7 @@
 </section>
 <section class="card">
 <div class="row"><h2 class="grow">Danh sách license</h2><button id="refresh">Tải lại</button></div>
-<label for="search">Tìm theo ghi chú hoặc ID</label><input id="search" placeholder="Tìm kiếm..." type="search">
+<label for="search">Tìm theo ghi chú, ID hoặc Device ID</label><input id="search" placeholder="Tìm kiếm..." type="search">
 <label for="filter">Trạng thái</label><select id="filter"><option value="all">Tất cả</option><option value="active">Đang hoạt động</option><option value="locked">Đã khóa</option><option value="expired">Hết hạn</option><option value="test">Kiểm thử / khác</option></select>
 <p class="small" id="listInfo"></p>
 <div id="list"></div>
@@ -67,10 +67,10 @@
 const SUPABASE_URL = "https://xkrxzapcsygliqeyubww.supabase.co";
 const ADMIN_UID = "7a2e6c22-100e-41df-916e-0ec80b2f73d1";
 const PREFS = "vantam-admin-connection-v1";
-const FIELDS = "id,status,created_at,expires_at,note";
+const FIELDS = "id,status,created_at,expires_at,note,device_id";
 const LIMIT = 5000;
 const $ = id => document.getElementById(id);
-let db = null, rows = [], totalCount = 0, busy = false;
+let db = null, rows = [], totalCount = 0, busy = false, issuedKeyId = null;
 
 function notice(id, text, kind="") {
   const el = $(id); el.textContent = text; el.className = "notice " + kind; el.hidden = !text;
@@ -101,7 +101,7 @@ function setBusy(value) {
   $("logout").disabled=value;
   document.querySelectorAll(".actions button").forEach(b=>b.disabled=value);
 }
-function hideNewKey() { $("newKeyBox").hidden=true; $("newKey").textContent=""; }
+function hideNewKey() { $("newKeyBox").hidden=true; $("newKey").textContent=""; issuedKeyId=null; }
 function render() {
   const counts={active:0,locked:0,expired:0};
   for(const row of rows) { const s=getState(row); if(s in counts) counts[s]++; }
@@ -111,7 +111,7 @@ function render() {
   $("countExpired").textContent=counts.expired;
   const q=$("search").value.trim().toLowerCase(), filter=$("filter").value;
   const visible=rows.filter(row=>(filter==="all" || getState(row)===filter) &&
-    (!q || String(row.note||"").toLowerCase().includes(q) || String(row.id).toLowerCase().includes(q)));
+    (!q || String(row.note||"").toLowerCase().includes(q) || String(row.id).toLowerCase().includes(q) || String(row.device_id||"").toLowerCase().includes(q)));
   $("listInfo").textContent="Hiển thị "+visible.length+" / "+rows.length+" bản ghi đã tải"+(totalCount>rows.length?" (tổng database "+totalCount+")":"");
   const list=$("list"); list.replaceChildren();
   if(!visible.length){list.append(element("div","Không có bản ghi phù hợp","empty"));return;}
@@ -121,13 +121,16 @@ function render() {
     top.append(element("h3",row.note||"License không có ghi chú","license-note"),
           element("span",stateLabel[s],"pill "+s));
     block.append(top,element("div","ID: "+row.id,"meta"),element("div","Tạo: "+fmt(row.created_at),"meta"),
-      element("div","Hết hạn: "+fmt(row.expires_at),"meta"));
+      element("div","Hết hạn: "+fmt(row.expires_at),"meta"),
+      element("div","Thiết bị: "+(row.device_id||"Chưa liên kết"),"meta"));
+    const actions=element("div",undefined,"actions");
     if(s!=="test"){
-      const actions=element("div",undefined,"actions");
       actions.append(button(s==="locked"?"Mở khóa":"Khóa license",()=>toggleLock(row),s==="locked"?"":"danger"),
                      button("Gia hạn",()=>renew(row)));
-      block.append(actions);
     }
+    if(row.device_id) actions.append(button("Reset thiết bị",()=>resetDevice(row)));
+    actions.append(button("Xóa key",()=>removeLicense(row),"danger"));
+    block.append(actions);
     list.append(block);
   }
 }
@@ -185,7 +188,7 @@ async function createLicense(event){
     const {data,error}=await db.from("licenses").insert({key_hash,status:"active",expires_at,note:$("note").value.trim()||null}).select(FIELDS).single();
     if(error)throw error;
     if(!data?.id)throw Error("Không xác nhận được bản ghi mới.");
-    $("newKey").textContent=raw;$("newKeyBox").hidden=false;$("note").value="";
+    issuedKeyId=data.id;$("newKey").textContent=raw;$("newKeyBox").hidden=false;$("note").value="";
     notice("actionMessage","Đã tạo license. Sao chép mã ngay.","ok");
     await loadRows();
   }catch(error){notice("actionMessage",readable(error),"error");}finally{setBusy(false);}
@@ -195,11 +198,13 @@ async function copyNewKey(){
   try{await navigator.clipboard.writeText(value);notice("actionMessage","Đã sao chép mã.","ok");}
   catch{notice("actionMessage","Không sao chép tự động được. Nhấn giữ mã để sao chép.","error");}
 }
-async function updateRow(row, patch, message){
+async function updateRow(row, patch, message, expectedDevice){
   if(!db||busy)return;
   setBusy(true);notice("actionMessage","Đang cập nhật...");
   try{
-    const {data,error}=await db.from("licenses").update(patch).eq("id",row.id).select(FIELDS).single();
+    let query=db.from("licenses").update(patch).eq("id",row.id);
+    if(expectedDevice!==undefined) query=query.eq("device_id",expectedDevice);
+    const {data,error}=await query.select(FIELDS).single();
     if(error)throw error;if(!data?.id)throw Error("Không xác nhận được bản ghi cập nhật.");
     notice("actionMessage",message,"ok");await loadRows();
   }catch(error){notice("actionMessage",readable(error),"error");}finally{setBusy(false);}
@@ -208,6 +213,26 @@ function toggleLock(row){
   const unlock=getState(row)==="locked";
   if(!confirm(unlock?"Mở khóa license này? Thời hạn cũ vẫn giữ nguyên.":"Khóa license này?"))return;
   updateRow(row,{status:unlock?"active":"locked"},unlock?"Đã mở khóa.":"Đã khóa.");
+}
+function resetDevice(row){
+  if(!row.device_id || busy || !db)return;
+  if(!confirm("Reset liên kết thiết bị của license này?\nKey và thời hạn không thay đổi.\nNếu key đang hoạt động, thiết bị gửi yêu cầu hợp lệ tiếp theo có thể liên kết lại ngay."))return;
+  updateRow(row,{device_id:null},"Đã reset thiết bị.",row.device_id);
+}
+async function removeLicense(row){
+  if(!db||busy||!row.id)return;
+  const value=prompt("Xóa vĩnh viễn license: "+(row.note||"Không có ghi chú")+"\nID: "+row.id+"\nKey sẽ không thể sử dụng nữa và không có nút hoàn tác.\nNhập XOA để xác nhận.");
+  if(value===null||value.trim().toUpperCase()!=="XOA")return;
+  setBusy(true);notice("actionMessage","Đang xóa...");
+  try{
+    const {data,error}=await db.from("licenses").delete().eq("id",row.id).select("id").single();
+    if(error)throw error;
+    if(data?.id!==row.id)throw Error("Không xác nhận được bản ghi đã xóa.");
+    if(issuedKeyId===row.id)hideNewKey();
+    notice("actionMessage","Đã xóa key.","ok");
+    await loadRows();
+  }catch(error){notice("actionMessage",readable(error),"error");}
+  finally{setBusy(false);}
 }
 function renew(row){
   if(!row.expires_at){alert("License này không giới hạn thời hạn, không cần gia hạn.");return;}
