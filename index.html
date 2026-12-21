@@ -64,6 +64,20 @@
 <p class="notice" id="listMessage" role="status" hidden></p>
 </section>
 </div>
+
+<section class="card" id="releaseCard">
+  <div class="row"><h2 class="grow">Quản lý phiên bản</h2><button type="button" id="releaseRefresh">Tải danh sách</button></div>
+  <p class="small">Danh mục phiên bản và trạng thái hỗ trợ. Thay đổi ở đây chỉ cập nhật dữ liệu quản trị; không điều khiển ứng dụng trên thiết bị.</p>
+  <form id="releaseForm">
+    <input type="hidden" id="releaseId">
+    <label for="releaseVersion">Mã phiên bản</label><input id="releaseVersion" maxlength="100" placeholder="Ví dụ: test-1.0" required>
+    <label for="releaseEnabled">Trạng thái hỗ trợ</label><select id="releaseEnabled"><option value="true">Đang hỗ trợ</option><option value="false">Ngừng hỗ trợ</option></select>
+    <label for="releaseMessage">Thông báo</label><input id="releaseMessage" maxlength="300" placeholder="Phiên bản đang hoạt động bình thường.">
+    <div class="row" style="margin-top:12px"><button type="submit" class="primary grow" id="releaseSave">Thêm phiên bản</button><button type="button" id="releaseCancel" hidden>Hủy sửa</button></div>
+  </form>
+  <p class="notice" id="releaseNotice" role="status" hidden></p>
+  <div id="releaseList" style="margin-top:16px"></div>
+</section>
 </section>
 </main>
 <script>
@@ -202,6 +216,7 @@ async function login(event){
     notice("loginMessage","");
     $("loginCard").hidden=true;$("dashboard").hidden=false;$("logout").hidden=false;
     await loadRows();
+    await loadReleases();
   }catch(error){notice("loginMessage",readable(error),"error");}
   finally{loginBusy=false;if(!$("loginCard").hidden)resetCaptcha();}
 }
@@ -301,6 +316,84 @@ $("refresh").addEventListener("click",async()=>{if(busy)return;setBusy(true);try
 $("copyKey").addEventListener("click",copyNewKey);
 $("hideKey").addEventListener("click",()=>{if(confirm("Đã sao chép mã? Sau khi ẩn sẽ không đọc lại được mã gốc."))hideNewKey();});
 $("logout").addEventListener("click",logout);
+
+const RELEASE_TABLE = "App_versions";
+let releaseRows = [], releaseBusy = false;
+
+function setReleaseBusy(value) {
+  releaseBusy = value;
+  for (const id of ["releaseRefresh","releaseSave","releaseCancel","releaseVersion","releaseEnabled","releaseMessage"]) $(id).disabled=value;
+  $("releaseList").querySelectorAll("button").forEach(b=>b.disabled=value);
+}
+function resetReleaseForm() {
+  $("releaseForm").reset();
+  $("releaseId").value="";
+  $("releaseSave").textContent="Thêm phiên bản";
+  $("releaseCancel").hidden=true;
+}
+function editRelease(row) {
+  if(releaseBusy) return;
+  $("releaseId").value=String(row.id);
+  $("releaseVersion").value=row.version??"";
+  $("releaseEnabled").value=row.enabled===true?"true":"false";
+  $("releaseMessage").value=row.message??"";
+  $("releaseSave").textContent="Lưu thông tin";
+  $("releaseCancel").hidden=false;
+  $("releaseVersion").focus();
+}
+function renderReleases() {
+  const list=$("releaseList");
+  list.replaceChildren();
+  if(!releaseRows.length){list.append(element("p","Chưa có dữ liệu nhìn thấy. Kiểm tra quyền RLS nếu đã tạo phiên bản trong Supabase.","small"));return;}
+  for(const row of releaseRows){
+    const card=element("div",undefined,"license");
+    const top=element("div",undefined,"license-top");
+    const supported=row.enabled===true;
+    top.append(element("h3",row.version||"Chưa đặt tên","license-note"),element("span",supported?"Đang hỗ trợ":row.enabled===false?"Ngừng hỗ trợ":"Chưa xác định","pill "+(supported?"active":row.enabled===false?"locked":"test")));
+    card.append(top,element("p",row.message||"Chưa có thông báo","meta"));
+    const action=element("div",undefined,"row");
+    const edit=element("button","Chỉnh sửa");
+    edit.type="button";edit.disabled=releaseBusy;edit.addEventListener("click",()=>editRelease(row));
+    action.append(edit);card.append(action);list.append(card);
+  }
+}
+async function loadReleases() {
+  if(!db || releaseBusy)return;
+  setReleaseBusy(true);
+  notice("releaseNotice","Đang tải danh mục phiên bản...");
+  try{
+    const {data,error}=await db.from(RELEASE_TABLE).select("id,version,enabled,message").order("id",{ascending:false}).limit(500);
+    if(error)throw error;
+    releaseRows=data||[];
+    renderReleases();
+    notice("releaseNotice",releaseRows.length===500?"Hiển thị tối đa 500 phiên bản.":"");
+  }catch(error){notice("releaseNotice","Không tải được danh mục: "+readable(error)+". Kiểm tra quyền chỉ dành cho quản trị viên của bảng App_versions.","error");}
+  finally{setReleaseBusy(false);}
+}
+async function saveRelease(event) {
+  event.preventDefault();
+  if(!db||releaseBusy)return;
+  const id=$("releaseId").value;
+  const patch={version:$("releaseVersion").value.trim(),enabled:$("releaseEnabled").value==="true",message:$("releaseMessage").value.trim()};
+  if(!patch.version){notice("releaseNotice","Vui lòng nhập mã phiên bản.","error");return;}
+  if(releaseRows.some(r=>r.version===patch.version&&String(r.id)!==id)){notice("releaseNotice","Mã phiên bản đã có trong danh sách.","error");return;}
+  setReleaseBusy(true);
+  notice("releaseNotice","Đang lưu thông tin...");
+  let saved=false;
+  try{
+    const query=id?db.from(RELEASE_TABLE).update(patch).eq("id",id):db.from(RELEASE_TABLE).insert(patch);
+    const {data,error}=await query.select("id").single();
+    if(error)throw error;
+    if(data?.id==null)throw Error("Không xác nhận được bản ghi.");
+    resetReleaseForm();
+    saved=true;
+  }catch(error){notice("releaseNotice","Không lưu được: "+readable(error)+". Không tắt RLS để khắc phục.","error");}
+  finally{setReleaseBusy(false);}
+  if(saved){await loadReleases(); if($("releaseNotice").hidden)notice("releaseNotice","Đã lưu thông tin phiên bản.","ok");}
+}
+$("releaseForm").addEventListener("submit",saveRelease);
+$("releaseRefresh").addEventListener("click",loadReleases);
+$("releaseCancel").addEventListener("click",resetReleaseForm);
 </script>
 </body>
 </html>
